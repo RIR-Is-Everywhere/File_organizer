@@ -81,8 +81,8 @@ class FileOrganizerApp(ctk.CTk):
         self.dir_entry = ctk.CTkEntry(self.dir_frame, placeholder_text="Select directory to organize...")
         self.dir_entry.grid(row=0, column=0, padx=(0, 10), pady=0, sticky="ew")
         
-        # default directory to current directory / file_organizer
-        default_dir = os.path.join(os.getcwd(), 'file_organizer')
+        # default directory to user's Downloads folder
+        default_dir = str(Path.home() / "Downloads")
         self.dir_entry.insert(0, default_dir)
 
         self.browse_btn = ctk.CTkButton(self.dir_frame, text="Browse", width=100, command=self.browse_directory)
@@ -107,13 +107,17 @@ class FileOrganizerApp(ctk.CTk):
         self.log_textbox.configure(state="disabled")
 
     def browse_directory(self):
-        selected_dir = filedialog.askdirectory(initialdir=self.dir_entry.get() or os.getcwd())
+        initial_dir = self.dir_entry.get().strip().strip('"').strip("'")
+        if not initial_dir or not os.path.exists(initial_dir):
+            initial_dir = str(Path.home())
+            
+        selected_dir = filedialog.askdirectory(initialdir=initial_dir)
         if selected_dir:
             self.dir_entry.delete(0, "end")
             self.dir_entry.insert(0, selected_dir)
 
     def start_organizing(self):
-        directory = self.dir_entry.get().strip()
+        directory = self.dir_entry.get().strip().strip('"').strip("'")
         if not directory:
             self.log("Error: No directory specified.")
             return
